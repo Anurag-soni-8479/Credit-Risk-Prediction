@@ -103,6 +103,71 @@ categorical_features = [
     if feature not in numerical_features
 ]
 
+# Human-readable meanings of the original German Credit dataset codes.
+# The model still receives the original category codes.
+CATEGORY_LABELS = {
+    "Attribute1": {
+        "A11": "Below 0 DM", "A12": "0 to below 200 DM",
+        "A13": "200 DM or more", "A14": "No checking account"
+    },
+    "Attribute3": {
+        "A30": "No credits taken / all credits paid back",
+        "A31": "All credits at this bank paid back",
+        "A32": "Existing credits paid back duly",
+        "A33": "Delay in paying off previous credits",
+        "A34": "Critical account / other credits elsewhere"
+    },
+    "Attribute4": {
+        "A40": "New car", "A41": "Used car",
+        "A42": "Furniture / equipment", "A43": "Radio / television",
+        "A44": "Domestic appliances", "A45": "Repairs",
+        "A46": "Education", "A47": "Vacation",
+        "A48": "Retraining", "A49": "Business", "A410": "Others"
+    },
+    "Attribute6": {
+        "A61": "Below 100 DM", "A62": "100 to below 500 DM",
+        "A63": "500 to below 1,000 DM", "A64": "1,000 DM or more",
+        "A65": "Unknown / no savings account"
+    },
+    "Attribute7": {
+        "A71": "Unemployed", "A72": "Less than 1 year",
+        "A73": "1 to below 4 years", "A74": "4 to below 7 years",
+        "A75": "7 years or more"
+    },
+    "Attribute9": {
+        "A91": "Male: divorced / separated",
+        "A92": "Female: divorced / separated / married",
+        "A93": "Male: single", "A94": "Male: married / widowed",
+        "A95": "Female: single"
+    },
+    "Attribute10": {
+        "A101": "None", "A102": "Co-applicant", "A103": "Guarantor"
+    },
+    "Attribute12": {
+        "A121": "Real estate",
+        "A122": "Building society savings / life insurance",
+        "A123": "Car or other property", "A124": "Unknown / no property"
+    },
+    "Attribute14": {
+        "A141": "Bank", "A142": "Stores", "A143": "None"
+    },
+    "Attribute15": {
+        "A151": "Rent", "A152": "Own", "A153": "Free housing"
+    },
+    "Attribute17": {
+        "A171": "Unemployed / unskilled non-resident",
+        "A172": "Unskilled resident",
+        "A173": "Skilled employee / official",
+        "A174": "Management / self-employed / highly qualified"
+    },
+    "Attribute19": {
+        "A191": "No telephone", "A192": "Telephone registered"
+    },
+    "Attribute20": {
+        "A201": "Yes", "A202": "No"
+    }
+}
+
 # ==========================================
 # 4. CUSTOM CSS
 # ==========================================
@@ -123,10 +188,40 @@ st.markdown("""
 
 /* MAIN CONTENT */
 
+[data-testid="stAppViewContainer"] .main,
+[data-testid="stAppViewContainer"] .main p,
+[data-testid="stAppViewContainer"] .main label,
+[data-testid="stAppViewContainer"] .main h1,
+[data-testid="stAppViewContainer"] .main h2,
+[data-testid="stAppViewContainer"] .main h3,
+[data-testid="stAppViewContainer"] .main h4,
+[data-testid="stAppViewContainer"] .main [data-testid="stMarkdownContainer"] {
+    color: #241820;
+}
+
 .block-container {
     padding-top: 2rem;
     padding-bottom: 2rem;
     max-width: 1450px;
+}
+
+/* ===== TRANSPARENT TOP NAVBAR / HEADER ===== */
+
+[data-testid="stHeader"] {
+    background: rgba(0, 0, 0, 0) !important;
+}
+
+[data-testid="stToolbar"] {
+    background: transparent !important;
+}
+
+[data-testid="stDecoration"] {
+    background: transparent !important;
+}
+
+[data-testid="stHeader"] button,
+[data-testid="stToolbar"] button {
+    color: #432532 !important;
 }
 
 /* ===== SIDEBAR ===== */
@@ -183,22 +278,22 @@ st.markdown("""
 /* ===== HERO CARD ===== */
 
 .hero-card {
-    background: linear-gradient(115deg, #793e55, #a44f6b, #542b43);
+    background: linear-gradient(115deg, #F3D8D2, #EBC8C9, #E9D7CE);
     padding: 34px;
     border-radius: 22px;
-    color: white;
+    color: #241820;
     box-shadow: 0 12px 30px rgba(83, 39, 58, 0.18);
     margin: 15px 0 25px 0;
 }
 
 .hero-card h2 {
-    color: white;
+    color: #241820;
     font-size: 29px;
     margin-bottom: 8px;
 }
 
 .hero-card p {
-    color: #f8dfe5;
+    color: #49343D;
     font-size: 15px;
 }
 
@@ -288,6 +383,20 @@ div[data-baseweb="input"] > div {
 .stNumberInput label {
     color: #573545 !important;
     font-weight: 600;
+}
+
+/* INPUT TEXT AND PLACEHOLDERS */
+
+div[data-baseweb="select"] *,
+div[data-baseweb="input"] input,
+.stNumberInput input,
+.stSelectbox [data-testid="stMarkdownContainer"] {
+    color: #241820 !important;
+}
+
+.stCaption,
+[data-testid="stCaptionContainer"] {
+    color: #59434C;
 }
 
 /* ===== SECTION CONTAINERS ===== */
@@ -573,12 +682,52 @@ elif page == "Predict Risk":
                             key=str
                         )
 
-                        input_values[feature] = st.selectbox(
+                        code_labels = CATEGORY_LABELS.get(feature, {})
+
+                        def show_category(value):
+                            description = code_labels.get(str(value))
+                            if description:
+                                return f"{description} ({value})"
+                            return str(value)
+
+                        selected_value = st.selectbox(
                             label,
-                            options,
-                            help=feature_descriptions[feature],
+                            options + ["Custom"],
+                            format_func=lambda value: (
+                                "✏️ Enter a category code..."
+                                if value == "Custom"
+                                else show_category(value)
+                            ),
+                            help=(
+                                feature_descriptions[feature]
+                                + " Choose a known category, or select Custom "
+                                  "to enter a valid code manually."
+                            ),
                             key=f"input_{feature}"
                         )
+
+                        if selected_value == "Custom":
+                            custom_value = st.text_input(
+                                f"Enter {label} code",
+                                placeholder="Example: A121",
+                                help=(
+                                    "Enter a category code that exists in "
+                                    "this field's training data."
+                                ),
+                                key=f"custom_{feature}"
+                            ).strip().upper()
+
+                            if custom_value and custom_value in options:
+                                input_values[feature] = custom_value
+                            else:
+                                input_values[feature] = None
+                                if custom_value:
+                                    st.caption(
+                                        "This code is not present in the "
+                                        "training categories for this field."
+                                    )
+                        else:
+                            input_values[feature] = selected_value
 
         render_fields(personal_fields)
 
@@ -606,6 +755,24 @@ elif page == "Predict Risk":
     # ======================================
 
     if submitted:
+
+        invalid_custom_fields = [
+            feature for feature, value in input_values.items()
+            if value is None
+        ]
+
+        if invalid_custom_fields:
+            invalid_labels = [
+                feature_labels[feature]
+                for feature in invalid_custom_fields
+            ]
+            st.error(
+                "Please enter a valid category code for: "
+                + ", ".join(invalid_labels)
+                + ". Custom values must match a category present in the "
+                  "training dataset."
+            )
+            st.stop()
 
         applicant = pd.DataFrame([input_values])
 
