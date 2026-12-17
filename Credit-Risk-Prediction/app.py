@@ -1,0 +1,792 @@
+
+from pathlib import Path
+import pandas as pd
+import streamlit as st
+import joblib
+
+# ==========================================
+# 1. PROJECT CONFIGURATION
+# ==========================================
+
+PROJECT_ROOT = Path(__file__).resolve().parent
+
+MODEL_PATH = PROJECT_ROOT / "models" / "best_model.joblib"
+DATA_PATH = PROJECT_ROOT / "data" / "feature_engineered.csv"
+
+st.set_page_config(
+    page_title="Credit Risk AI",
+    page_icon="💳",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
+
+# ==========================================
+# 2. LOAD MODEL AND DATASET
+# ==========================================
+
+@st.cache_resource
+def load_model():
+    return joblib.load(MODEL_PATH)
+
+
+@st.cache_data
+def load_dataset():
+    return pd.read_csv(DATA_PATH)
+
+
+try:
+    model = load_model()
+    dataset = load_dataset()
+
+except FileNotFoundError as error:
+    st.error(f"Required file not found: {error}")
+    st.stop()
+
+# ==========================================
+# 3. FEATURE CONFIGURATION
+# ==========================================
+
+feature_names = [f"Attribute{i}" for i in range(1, 21)]
+
+feature_labels = {
+    "Attribute1": "Checking Account Status",
+    "Attribute2": "Loan Duration (Months)",
+    "Attribute3": "Credit History",
+    "Attribute4": "Loan Purpose",
+    "Attribute5": "Credit Amount",
+    "Attribute6": "Savings Account",
+    "Attribute7": "Employment Duration",
+    "Attribute8": "Installment Rate",
+    "Attribute9": "Personal Status and Sex",
+    "Attribute10": "Other Debtors / Guarantors",
+    "Attribute11": "Residence Duration",
+    "Attribute12": "Property",
+    "Attribute13": "Age (Years)",
+    "Attribute14": "Other Installment Plans",
+    "Attribute15": "Housing",
+    "Attribute16": "Existing Credits",
+    "Attribute17": "Job",
+    "Attribute18": "Dependents",
+    "Attribute19": "Telephone",
+    "Attribute20": "Foreign Worker"
+}
+
+feature_descriptions = {
+    "Attribute1": "Applicant's current checking account status.",
+    "Attribute2": "Duration of the requested loan in months.",
+    "Attribute3": "Applicant's previous credit repayment history.",
+    "Attribute4": "Purpose for which the loan is requested.",
+    "Attribute5": "Total amount of requested credit.",
+    "Attribute6": "Applicant's savings account category.",
+    "Attribute7": "Duration of current employment.",
+    "Attribute8": "Installment rate as a percentage of disposable income.",
+    "Attribute9": "Applicant's personal status and sex category.",
+    "Attribute10": "Information about guarantors or other debtors.",
+    "Attribute11": "Years spent at the current residence.",
+    "Attribute12": "Applicant's property category.",
+    "Attribute13": "Applicant's age in years.",
+    "Attribute14": "Other installment plans held by the applicant.",
+    "Attribute15": "Applicant's housing situation.",
+    "Attribute16": "Number of existing credits at this bank.",
+    "Attribute17": "Applicant's job category.",
+    "Attribute18": "Number of people supported by the applicant.",
+    "Attribute19": "Telephone registration status.",
+    "Attribute20": "Foreign worker classification."
+}
+
+numerical_features = dataset[
+    feature_names
+].select_dtypes(include=["number"]).columns.tolist()
+
+categorical_features = [
+    feature for feature in feature_names
+    if feature not in numerical_features
+]
+
+# ==========================================
+# 4. CUSTOM CSS
+# ==========================================
+
+
+
+st.markdown("""
+<style>
+
+/* ===== WARM BACKGROUND ===== */
+
+.stApp {
+    background:
+        radial-gradient(ellipse at top left, #f5d9d4 0%, transparent 45%),
+        linear-gradient(135deg, #f8eee9, #ead8d3 55%, #f5e7df);
+    color: #38232b;
+}
+
+/* MAIN CONTENT */
+
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+    max-width: 1450px;
+}
+
+/* ===== SIDEBAR ===== */
+
+[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #432532, #291923);
+    border-right: 1px solid rgba(255,255,255,0.12);
+}
+
+[data-testid="stSidebar"] * {
+    color: #f8e9e8;
+}
+
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h2 {
+    color: #f3c5c5;
+}
+
+[data-testid="stSidebar"] hr {
+    border-color: rgba(255,255,255,0.15);
+}
+
+/* SIDEBAR RADIO NAVIGATION */
+
+[data-testid="stSidebar"] div[role="radiogroup"] {
+    gap: 10px;
+}
+
+[data-testid="stSidebar"] div[role="radiogroup"] label {
+    background: rgba(255,255,255,0.07);
+    padding: 11px 14px;
+    border-radius: 12px;
+    transition: 0.2s ease;
+}
+
+[data-testid="stSidebar"] div[role="radiogroup"] label:hover {
+    background: rgba(255,255,255,0.16);
+}
+
+/* ===== HEADINGS ===== */
+
+.main-title {
+    font-size: 36px;
+    font-weight: 800;
+    color: #432532;
+    letter-spacing: -1px;
+}
+
+.subtitle {
+    font-size: 15px;
+    color: #856b73;
+    margin-bottom: 25px;
+}
+
+/* ===== HERO CARD ===== */
+
+.hero-card {
+    background: linear-gradient(115deg, #793e55, #a44f6b, #542b43);
+    padding: 34px;
+    border-radius: 22px;
+    color: white;
+    box-shadow: 0 12px 30px rgba(83, 39, 58, 0.18);
+    margin: 15px 0 25px 0;
+}
+
+.hero-card h2 {
+    color: white;
+    font-size: 29px;
+    margin-bottom: 8px;
+}
+
+.hero-card p {
+    color: #f8dfe5;
+    font-size: 15px;
+}
+
+/* ===== METRIC CARDS ===== */
+
+.metric-card {
+    background: rgba(255,255,255,0.68);
+    backdrop-filter: blur(15px);
+    padding: 23px;
+    border-radius: 19px;
+    border: 1px solid rgba(255,255,255,0.85);
+    box-shadow: 0 8px 25px rgba(83,39,58,0.07);
+    min-height: 115px;
+}
+
+.metric-label {
+    color: #856b73;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.metric-value {
+    color: #71384f;
+    font-size: 30px;
+    font-weight: 800;
+    margin-top: 8px;
+}
+
+/* ===== RESULT CARDS ===== */
+
+.result-card {
+    padding: 30px;
+    border-radius: 20px;
+    text-align: center;
+    margin: 15px 0;
+    box-shadow: 0 8px 25px rgba(83,39,58,0.07);
+}
+
+.good-result {
+    background: linear-gradient(135deg, #e0f0e7, #f2f8ef);
+    border: 1px solid #b9d9c4;
+    color: #286847;
+}
+
+.bad-result {
+    background: linear-gradient(135deg, #f7dce0, #fbecef);
+    border: 1px solid #e9b7c0;
+    color: #9e344e;
+}
+
+.result-heading {
+    font-size: 29px;
+    font-weight: 800;
+}
+
+/* ===== BUTTONS ===== */
+
+div.stButton > button,
+div.stFormSubmitButton > button {
+    background: linear-gradient(110deg, #88465f, #b45e78);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    min-height: 46px;
+    font-weight: 700;
+    transition: 0.2s ease;
+}
+
+div.stButton > button:hover,
+div.stFormSubmitButton > button:hover {
+    background: #69354c;
+    color: white;
+    border: none;
+    transform: translateY(-2px);
+}
+
+/* ===== INPUT FIELDS ===== */
+
+div[data-baseweb="select"] > div,
+div[data-baseweb="input"] > div {
+    background-color: rgba(255,255,255,0.85);
+    border-radius: 10px;
+    border-color: #d8bfc5;
+}
+
+.stSelectbox label,
+.stNumberInput label {
+    color: #573545 !important;
+    font-weight: 600;
+}
+
+/* ===== SECTION CONTAINERS ===== */
+
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    background: rgba(255,255,255,0.48);
+    border: 1px solid rgba(255,255,255,0.75);
+    border-radius: 18px;
+}
+
+/* ===== DIVIDERS ===== */
+
+hr {
+    border-color: rgba(120,65,85,0.17);
+}
+
+/* ===== FOOTER ===== */
+
+footer {
+    visibility: hidden;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+
+
+# ==========================================
+# 5. SIDEBAR NAVIGATION
+# ==========================================
+
+with st.sidebar:
+
+    st.markdown("## 💳 Credit Risk AI")
+
+    st.caption("Machine Learning Prediction System")
+
+    st.divider()
+
+    page = st.radio(
+        "MAIN MENU",
+        ["Dashboard", "Predict Risk", "About Project"],
+        label_visibility="visible"
+    )
+
+    st.divider()
+
+    st.markdown("### 🤖 Model Status")
+
+    st.success("Model Loaded Successfully")
+
+    st.caption("Powered by Python & Scikit-learn")
+
+    st.divider()
+
+    st.caption("Credit Risk Prediction System")
+    st.caption("Educational ML Project")
+
+
+# ==========================================
+# 6. DASHBOARD PAGE
+# ==========================================
+
+if page == "Dashboard":
+
+    st.markdown(
+        '<div class="main-title">Good Afternoon 👋</div>',
+        unsafe_allow_html=True
+    )
+
+    st.markdown(
+        '<div class="subtitle">Welcome to your Credit Risk Analytics Dashboard.</div>',
+        unsafe_allow_html=True
+    )
+
+    good_count = (dataset["credit_risk"] == "Good").sum()
+    bad_count = (dataset["credit_risk"] == "Bad").sum()
+
+    # HERO SECTION
+
+    st.markdown("""
+    <div class="hero-card">
+        <h2>Smarter Credit Risk Analysis</h2>
+        <p>
+            Analyze applicant information and explore machine learning
+            based credit risk predictions.
+        </p>
+        <p>✦ Intelligent Analysis &nbsp; ✦ Machine Learning &nbsp; ✦ Data Insights</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    # METRIC CARDS
+
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        st.markdown(f"""
+        <div class="metric-card">
+            <div class="metric-label">TOTAL APPLICANTS</div>
+            <div class="metric-value">{len(dataset):,}</div>
+            <div style="color:#9a7b85;font-size:12px;">Dataset records</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with col2:
+        st.markdown(f"""
+        <div class="metric-card">
+            <div class="metric-label">GOOD CREDIT RECORDS</div>
+            <div class="metric-value">{good_count:,}</div>
+            <div style="color:#4d916d;font-size:12px;">Good risk category</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with col3:
+        st.markdown(f"""
+        <div class="metric-card">
+            <div class="metric-label">BAD CREDIT RECORDS</div>
+            <div class="metric-value">{bad_count:,}</div>
+            <div style="color:#b45e78;font-size:12px;">Bad risk category</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.write("")
+
+    # ANALYTICS SECTION
+
+    left, right = st.columns([1.5, 1])
+
+    with left:
+
+        st.markdown("### 📊 Credit Risk Analytics")
+
+        st.markdown(
+            '<div style="color:#856b73;font-size:13px;">'
+            'Distribution of credit risk categories in the dataset'
+            '</div>',
+            unsafe_allow_html=True
+        )
+
+        risk_counts = dataset["credit_risk"].value_counts()
+
+        st.bar_chart(risk_counts)
+
+    with right:
+
+        st.markdown("### ✨ Quick Prediction")
+
+        st.markdown("""
+        <div class="metric-card">
+            <h3 style="color:#71384f;">Analyze an Applicant</h3>
+            <p style="color:#856b73;">
+                Start a new credit risk assessment using our trained
+                machine learning model.
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+
+        st.write("")
+
+        if st.button("Start Prediction →", use_container_width=True):
+            st.session_state["page_navigation"] = "Predict Risk"
+            st.rerun()
+
+    st.divider()
+
+    st.markdown("### ⚡ How It Works")
+
+    step1, step2, step3 = st.columns(3)
+
+    with step1:
+        st.markdown("""
+        <div class="metric-card">
+            <h3 style="color:#a04d68;">01</h3>
+            <h4 style="color:#432532;">Applicant Details</h4>
+            <p style="color:#856b73;">
+                Enter personal and financial information.
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with step2:
+        st.markdown("""
+        <div class="metric-card">
+            <h3 style="color:#a04d68;">02</h3>
+            <h4 style="color:#432532;">ML Analysis</h4>
+            <p style="color:#856b73;">
+                Our trained model processes the information.
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with step3:
+        st.markdown("""
+        <div class="metric-card">
+            <h3 style="color:#a04d68;">03</h3>
+            <h4 style="color:#432532;">Prediction Result</h4>
+            <p style="color:#856b73;">
+                View the predicted credit risk category.
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+
+# ==========================================
+# 7. PREDICTION PAGE
+# ==========================================
+
+elif page == "Predict Risk":
+
+    st.markdown(
+        '<div class="main-title">Credit Risk Assessment</div>',
+        unsafe_allow_html=True
+    )
+
+    st.markdown(
+        '<div class="subtitle">Enter applicant information to generate a prediction.</div>',
+        unsafe_allow_html=True
+    )
+
+    input_values = {}
+
+    with st.form("applicant_form"):
+
+        st.markdown("### 👤 Personal Information")
+
+        personal_fields = [
+            "Attribute9",
+            "Attribute13",
+            "Attribute17",
+            "Attribute18",
+            "Attribute19",
+            "Attribute20"
+        ]
+
+        financial_fields = [
+            "Attribute1",
+            "Attribute3",
+            "Attribute6",
+            "Attribute7",
+            "Attribute8",
+            "Attribute11",
+            "Attribute12",
+            "Attribute14",
+            "Attribute15",
+            "Attribute16"
+        ]
+
+        loan_fields = [
+            "Attribute2",
+            "Attribute4",
+            "Attribute5",
+            "Attribute10"
+        ]
+
+        def render_fields(fields):
+
+            columns = st.columns(2)
+
+            for index, feature in enumerate(fields):
+
+                with columns[index % 2]:
+
+                    label = feature_labels[feature]
+
+                    if feature in numerical_features:
+
+                        minimum = int(dataset[feature].min())
+                        maximum = int(dataset[feature].max())
+                        default = int(dataset[feature].median())
+
+                        input_values[feature] = st.number_input(
+                            label,
+                            min_value=minimum,
+                            max_value=maximum,
+                            value=default,
+                            help=feature_descriptions[feature],
+                            key=f"input_{feature}"
+                        )
+
+                    else:
+
+                        options = sorted(
+                            dataset[feature].dropna().unique().tolist(),
+                            key=str
+                        )
+
+                        input_values[feature] = st.selectbox(
+                            label,
+                            options,
+                            help=feature_descriptions[feature],
+                            key=f"input_{feature}"
+                        )
+
+        render_fields(personal_fields)
+
+        st.divider()
+
+        st.markdown("### 💰 Financial Information")
+
+        render_fields(financial_fields)
+
+        st.divider()
+
+        st.markdown("### 🏦 Loan Information")
+
+        render_fields(loan_fields)
+
+        st.divider()
+
+        submitted = st.form_submit_button(
+            "🔍 Analyze Credit Risk",
+            use_container_width=True
+        )
+
+    # ======================================
+    # 8. PREDICTION AND FEATURE ENGINEERING
+    # ======================================
+
+    if submitted:
+
+        applicant = pd.DataFrame([input_values])
+
+        # Credit Amount Per Month
+        applicant["credit_amount_per_month"] = (
+            applicant["Attribute5"] / applicant["Attribute2"]
+        )
+
+        # Age Group
+        applicant["age_group"] = pd.cut(
+            applicant["Attribute13"],
+            bins=[0, 25, 35, 50, float("inf")],
+            labels=["Young", "Adult", "Middle_Aged", "Senior"]
+        ).astype(str)
+
+        # Loan Duration Category
+        applicant["loan_duration_category"] = pd.cut(
+            applicant["Attribute2"],
+            bins=[0, 12, 36, float("inf")],
+            labels=["Short_Term", "Medium_Term", "Long_Term"]
+        ).astype(str)
+
+        # Credit Amount Category
+        applicant["credit_amount_category"] = pd.cut(
+            applicant["Attribute5"],
+            bins=[0, 2000, 5000, float("inf")],
+            labels=["Low", "Medium", "High"]
+        ).astype(str)
+
+        # Match Training Feature Order
+        expected_features = list(model.feature_names_in_)
+
+        applicant = applicant[expected_features]
+
+        # Model Prediction
+        prediction = model.predict(applicant)[0]
+
+        probabilities = model.predict_proba(applicant)[0]
+
+        probability_values = dict(
+            zip(model.classes_, probabilities)
+        )
+
+        good_probability = probability_values.get("Good", 0)
+        bad_probability = probability_values.get("Bad", 0)
+
+        # ==================================
+        # 9. DISPLAY PREDICTION RESULTS
+        # ==================================
+
+        st.divider()
+
+        st.markdown("## 📊 Assessment Results")
+
+        if prediction == "Good":
+
+            st.markdown("""
+            <div class="result-card good-result">
+                <div style="font-size:40px;">✓</div>
+                <div class="result-heading">Good Credit Risk</div>
+                <div>Model classified this applicant in the Good category.</div>
+            </div>
+            """, unsafe_allow_html=True)
+
+        else:
+
+            st.markdown("""
+            <div class="result-card bad-result">
+                <div style="font-size:40px;">!</div>
+                <div class="result-heading">Bad Credit Risk</div>
+                <div>Model classified this applicant in the Bad category.</div>
+            </div>
+            """, unsafe_allow_html=True)
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+
+            st.metric(
+                "Good Risk Probability",
+                f"{good_probability * 100:.2f}%"
+            )
+
+            st.progress(float(good_probability))
+
+        with col2:
+
+            st.metric(
+                "Bad Risk Probability",
+                f"{bad_probability * 100:.2f}%"
+            )
+
+            st.progress(float(bad_probability))
+
+        st.caption(
+            "These are model-estimated class probabilities, not guarantees "
+            "of repayment or default."
+        )
+
+        with st.expander("👁 View Applicant Information"):
+
+            readable_data = {
+                feature_labels[key]: value
+                for key, value in input_values.items()
+            }
+
+            st.dataframe(
+                pd.DataFrame([readable_data]),
+                use_container_width=True
+            )
+
+        st.warning(
+            "This is an educational machine learning prototype. "
+            "Do not use its output as the sole basis for actual lending decisions."
+        )
+
+# ==========================================
+# 10. ABOUT PROJECT PAGE
+# ==========================================
+
+elif page == "About Project":
+
+    st.markdown(
+        '<div class="main-title">About This Project</div>',
+        unsafe_allow_html=True
+    )
+
+    st.markdown(
+        '<div class="subtitle">Learn about the technology behind Credit Risk AI.</div>',
+        unsafe_allow_html=True
+    )
+
+    st.markdown("### 🎯 Project Overview")
+
+    st.write(
+        "Credit Risk Prediction is a Machine Learning application "
+        "that classifies applicants into Good or Bad credit risk "
+        "categories using historical credit data."
+    )
+
+    st.markdown("### 🧠 Machine Learning Algorithms")
+
+    st.write("- Logistic Regression")
+    st.write("- Decision Tree Classifier")
+    st.write("- Random Forest Classifier")
+
+    st.markdown("### ⚙️ Technologies Used")
+
+    st.write(
+        "- Python\n"
+        "- Pandas and NumPy\n"
+        "- Scikit-learn\n"
+        "- Matplotlib and Seaborn\n"
+        "- Streamlit\n"
+        "- Joblib"
+    )
+
+    st.markdown("### 📁 Dataset")
+
+    st.write(
+        "German Credit Risk Dataset from the UCI Machine Learning Repository."
+    )
+
+    st.link_button(
+        "View UCI Dataset",
+        "https://archive.ics.uci.edu/dataset/144/statlog+german+credit+data"
+    )
+
+    st.info(
+        "This project is intended for educational and demonstration purposes."
+    )
+
+# ==========================================
+# 11. FOOTER
+# ==========================================
+
+st.divider()
+
+st.markdown(
+    "<center style='color:#64748b;'>"
+    "Credit Risk AI | Built with Python & Streamlit"
+    "</center>",
+    unsafe_allow_html=True
+)

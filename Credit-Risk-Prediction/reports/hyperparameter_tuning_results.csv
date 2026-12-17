@@ -1,0 +1,4 @@
+Model,Best F1 Score,Best Parameters
+Logistic Regression,0.5531941720369852,"{'classifier__C': 1, 'classifier__solver': 'liblinear'}"
+Decision Tree,0.5767063024366396,"{'classifier__max_depth': 3, 'classifier__min_samples_leaf': 1, 'classifier__min_samples_split': 2}"
+Random Forest,0.5076941464332769,"{'classifier__max_depth': None, 'classifier__min_samples_leaf': 1, 'classifier__min_samples_split': 2, 'classifier__n_estimators': 200}"
