@@ -17,7 +17,7 @@ st.set_page_config(
     page_title="Credit Risk AI",
     page_icon="💳",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="auto"
 )
 
 # ==========================================
@@ -423,6 +423,361 @@ footer {
 """, unsafe_allow_html=True)
 
 
+st.markdown("""
+<style>
+:root {
+    color-scheme: light;
+    --ink: #172b3a;
+    --muted: #647789;
+    --navy: #102b3c;
+    --teal: #087f82;
+    --line: #e2e9ed;
+}
+
+.stApp {
+    background:
+        radial-gradient(ellipse at 92% 0%, rgba(196, 230, 224, 0.28), transparent 34%),
+        #f4f7f8;
+    color: var(--ink);
+}
+
+[data-testid="stAppViewContainer"] .main,
+[data-testid="stAppViewContainer"] .main p,
+[data-testid="stAppViewContainer"] .main label,
+[data-testid="stAppViewContainer"] .main h1,
+[data-testid="stAppViewContainer"] .main h2,
+[data-testid="stAppViewContainer"] .main h3,
+[data-testid="stAppViewContainer"] .main h4,
+[data-testid="stAppViewContainer"] .main [data-testid="stMarkdownContainer"] {
+    color: var(--ink);
+}
+
+.block-container {
+    max-width: 1380px;
+    padding-top: 2.4rem;
+    padding-bottom: 3rem;
+}
+
+[data-testid="stHeader"],
+[data-testid="stToolbar"],
+[data-testid="stDecoration"] {
+    background: transparent !important;
+}
+
+[data-testid="stHeader"] button,
+[data-testid="stToolbar"] button {
+    color: var(--ink) !important;
+}
+
+[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #102b3c 0%, #173c4a 100%);
+    border-right: 1px solid rgba(255,255,255,0.08);
+}
+
+[data-testid="stSidebar"] * {
+    color: #e8f1f3;
+}
+
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h2,
+[data-testid="stSidebar"] h3 {
+    color: #ffffff;
+}
+
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
+    color: #a9c1c8;
+}
+
+[data-testid="stSidebar"] hr {
+    border-color: rgba(255,255,255,0.13);
+}
+
+[data-testid="stSidebar"] div[role="radiogroup"] {
+    gap: 7px;
+}
+
+[data-testid="stSidebar"] div[role="radiogroup"] label {
+    border: 1px solid transparent;
+    border-radius: 11px;
+    padding: 10px 12px;
+    transition: background 160ms ease, border-color 160ms ease;
+}
+
+[data-testid="stSidebar"] div[role="radiogroup"] label:hover {
+    background: rgba(8,127,130,0.18);
+}
+
+[data-testid="stSidebar"] label[data-testid="stRadioOption"][data-selected="true"] {
+    background: rgba(8,127,130,0.3);
+    border-color: rgba(123,212,196,0.5);
+}
+
+[data-testid="stSidebar"] label[data-testid="stRadioOption"][data-selected="true"] > div > div:first-child {
+    background-color: #087f82 !important;
+    border-color: #087f82 !important;
+}
+
+.main-title {
+    color: var(--ink);
+    font-size: clamp(30px, 3vw, 38px);
+    font-weight: 760;
+    letter-spacing: -1.15px;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    margin: 4px 0 24px;
+}
+
+.hero-card {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 90% 15%, rgba(77, 177, 165, 0.3), transparent 30%),
+        linear-gradient(118deg, #102b3c 0%, #174253 72%, #1c5960 100%);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 22px;
+    box-shadow: 0 16px 38px rgba(16, 43, 60, 0.14);
+    color: #ffffff;
+    margin: 16px 0 24px;
+    padding: 32px 36px;
+}
+
+.hero-card h2,
+.hero-card p {
+    color: #ffffff !important;
+}
+
+.hero-card h2 {
+    font-size: clamp(24px, 2.4vw, 31px);
+    letter-spacing: -0.5px;
+    margin: 4px 0 9px;
+}
+
+.hero-card p {
+    color: #d3e2e6 !important;
+    font-size: 15px;
+    max-width: 680px;
+}
+
+.hero-eyebrow {
+    color: #9ce0d4;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.metric-card {
+    background: rgba(255,255,255,0.9);
+    border: 1px solid var(--line);
+    border-radius: 17px;
+    box-shadow: 0 5px 18px rgba(16, 43, 60, 0.045);
+    min-height: 120px;
+    padding: 21px 23px;
+    transition: box-shadow 160ms ease, transform 160ms ease;
+}
+
+.metric-card:hover {
+    box-shadow: 0 10px 24px rgba(16, 43, 60, 0.09);
+    transform: translateY(-2px);
+}
+
+.metric-label {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 0.8px;
+}
+
+.metric-value {
+    color: var(--navy);
+    font-size: 31px;
+    font-weight: 780;
+    letter-spacing: -0.6px;
+    margin-top: 9px;
+}
+
+.result-card {
+    border-radius: 18px;
+    box-shadow: 0 8px 22px rgba(16, 43, 60, 0.06);
+    margin: 16px 0 20px;
+    padding: 27px;
+}
+
+.good-result {
+    background: linear-gradient(135deg, #e8f5ef, #f4faf7);
+    border: 1px solid #c6e4d4;
+    color: #176645;
+}
+
+.bad-result {
+    background: linear-gradient(135deg, #fff0ed, #fff8f6);
+    border: 1px solid #f0d0c8;
+    color: #a44338;
+}
+
+.result-heading {
+    font-size: 27px;
+    font-weight: 760;
+    letter-spacing: -0.4px;
+}
+
+div.stButton > button,
+div.stFormSubmitButton > button {
+    background: linear-gradient(110deg, #087f82, #119a91);
+    border: 1px solid transparent;
+    border-radius: 11px;
+    color: #ffffff;
+    font-weight: 700;
+    min-height: 45px;
+    transition: background 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+div.stButton > button:hover,
+div.stFormSubmitButton > button:hover {
+    background: #086c70;
+    border-color: transparent;
+    box-shadow: 0 5px 14px rgba(8, 127, 130, 0.2);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+div.stButton > button:focus-visible,
+div.stFormSubmitButton > button:focus-visible {
+    box-shadow: 0 0 0 3px rgba(8, 127, 130, 0.25);
+}
+
+div[data-baseweb="select"] > div,
+div[data-baseweb="input"] > div {
+    background: #ffffff;
+    border-color: #d6e0e5;
+    border-radius: 10px;
+}
+
+.stSelectbox label,
+.stNumberInput label,
+.stTextInput label {
+    color: #304b5a !important;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+div[data-baseweb="select"] *,
+div[data-baseweb="input"] input,
+.stNumberInput input,
+.stTextInput input {
+    color: var(--ink) !important;
+}
+
+.stCaption,
+[data-testid="stCaptionContainer"] {
+    color: var(--muted);
+}
+
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    background: rgba(255,255,255,0.72);
+    border: 1px solid var(--line);
+    border-radius: 17px;
+}
+
+[data-testid="stMetric"] {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 15px 17px;
+}
+
+[data-testid="stMetricLabel"] {
+    color: var(--muted);
+}
+
+[data-testid="stMetricValue"] {
+    color: var(--navy);
+}
+
+[data-testid="stProgress"] > div > div > div {
+    background: #0e9188;
+}
+
+hr {
+    border-color: #dfe7ea;
+}
+
+@media (max-width: 700px) {
+    .block-container {
+        padding-left: 1rem;
+        padding-right: 1rem;
+        padding-top: 1.25rem;
+        padding-bottom: 2rem;
+    }
+
+    [data-testid="stHorizontalBlock"] {
+        flex-direction: column !important;
+        gap: 0.9rem !important;
+    }
+
+    [data-testid="stHorizontalBlock"] > [data-testid="column"] {
+        width: 100% !important;
+        min-width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    .main-title {
+        font-size: 30px;
+        letter-spacing: -0.8px;
+    }
+
+    .hero-card {
+        border-radius: 17px;
+        margin: 12px 0 18px;
+        padding: 23px 20px;
+    }
+
+    .hero-card h2 {
+        font-size: 24px;
+    }
+
+    .hero-eyebrow {
+        letter-spacing: 1px;
+        overflow-wrap: anywhere;
+    }
+
+    .metric-card {
+        padding: 17px;
+        min-height: auto;
+    }
+
+    .metric-value {
+        font-size: 28px;
+    }
+
+    [data-testid="stSidebar"] {
+        min-width: min(82vw, 320px);
+    }
+
+    div.stButton > button,
+    div.stFormSubmitButton > button {
+        min-height: 48px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+</style>
+""", unsafe_allow_html=True)
+
+
+def navigate_to_prediction():
+    st.session_state["page_navigation"] = "Predict Risk"
+
+
 
 # ==========================================
 # 5. SIDEBAR NAVIGATION
@@ -439,7 +794,8 @@ with st.sidebar:
     page = st.radio(
         "MAIN MENU",
         ["Dashboard", "Predict Risk", "About Project"],
-        label_visibility="visible"
+        label_visibility="visible",
+        key="page_navigation"
     )
 
     st.divider()
@@ -463,12 +819,12 @@ with st.sidebar:
 if page == "Dashboard":
 
     st.markdown(
-        '<div class="main-title">Good Afternoon 👋</div>',
+        '<div class="main-title">Credit risk overview</div>',
         unsafe_allow_html=True
     )
 
     st.markdown(
-        '<div class="subtitle">Welcome to your Credit Risk Analytics Dashboard.</div>',
+        '<div class="subtitle">A clear view of your dataset and applicant risk assessments.</div>',
         unsafe_allow_html=True
     )
 
@@ -479,12 +835,13 @@ if page == "Dashboard":
 
     st.markdown("""
     <div class="hero-card">
-        <h2>Smarter Credit Risk Analysis</h2>
+        <div class="hero-eyebrow">Credit Risk Intelligence</div>
+        <h2>Understand risk. Make informed decisions.</h2>
         <p>
-            Analyze applicant information and explore machine learning
-            based credit risk predictions.
+            Explore historical credit outcomes and assess an applicant with
+            a machine learning model trained on credit data.
         </p>
-        <p>✦ Intelligent Analysis &nbsp; ✦ Machine Learning &nbsp; ✦ Data Insights</p>
+        <div class="hero-eyebrow">Dataset insights &nbsp; · &nbsp; Applicant assessment &nbsp; · &nbsp; Model probabilities</div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -495,9 +852,9 @@ if page == "Dashboard":
     with col1:
         st.markdown(f"""
         <div class="metric-card">
-            <div class="metric-label">TOTAL APPLICANTS</div>
+            <div class="metric-label">DATASET RECORDS</div>
             <div class="metric-value">{len(dataset):,}</div>
-            <div style="color:#9a7b85;font-size:12px;">Dataset records</div>
+            <div style="color:#647789;font-size:12px;">Historical applicants</div>
         </div>
         """, unsafe_allow_html=True)
 
@@ -506,7 +863,7 @@ if page == "Dashboard":
         <div class="metric-card">
             <div class="metric-label">GOOD CREDIT RECORDS</div>
             <div class="metric-value">{good_count:,}</div>
-            <div style="color:#4d916d;font-size:12px;">Good risk category</div>
+            <div style="color:#27805d;font-size:12px;">{good_count / max(len(dataset), 1):.1%} of records</div>
         </div>
         """, unsafe_allow_html=True)
 
@@ -515,7 +872,7 @@ if page == "Dashboard":
         <div class="metric-card">
             <div class="metric-label">BAD CREDIT RECORDS</div>
             <div class="metric-value">{bad_count:,}</div>
-            <div style="color:#b45e78;font-size:12px;">Bad risk category</div>
+            <div style="color:#b45e50;font-size:12px;">{bad_count / max(len(dataset), 1):.1%} of records</div>
         </div>
         """, unsafe_allow_html=True)
 
@@ -527,11 +884,11 @@ if page == "Dashboard":
 
     with left:
 
-        st.markdown("### 📊 Credit Risk Analytics")
+        st.markdown("### Risk distribution")
 
         st.markdown(
             '<div style="color:#856b73;font-size:13px;">'
-            'Distribution of credit risk categories in the dataset'
+            'Historical outcomes across the dataset'
             '</div>',
             unsafe_allow_html=True
         )
@@ -542,37 +899,38 @@ if page == "Dashboard":
 
     with right:
 
-        st.markdown("### ✨ Quick Prediction")
+        st.markdown("### New assessment")
 
         st.markdown("""
         <div class="metric-card">
-            <h3 style="color:#71384f;">Analyze an Applicant</h3>
-            <p style="color:#856b73;">
-                Start a new credit risk assessment using our trained
-                machine learning model.
+            <h3 style="color:#102b3c;">Assess an applicant</h3>
+            <p style="color:#647789;">Enter applicant details to see the model's predicted
+                category and estimated class probabilities.
             </p>
         </div>
         """, unsafe_allow_html=True)
 
         st.write("")
 
-        if st.button("Start Prediction →", use_container_width=True):
-            st.session_state["page_navigation"] = "Predict Risk"
-            st.rerun()
+        st.button(
+            "Start Prediction →",
+            use_container_width=True,
+            on_click=navigate_to_prediction
+        )
 
     st.divider()
 
-    st.markdown("### ⚡ How It Works")
+    st.markdown("### From application to assessment")
 
     step1, step2, step3 = st.columns(3)
 
     with step1:
         st.markdown("""
         <div class="metric-card">
-            <h3 style="color:#a04d68;">01</h3>
-            <h4 style="color:#432532;">Applicant Details</h4>
-            <p style="color:#856b73;">
-                Enter personal and financial information.
+            <h3 style="color:#087f82;">01</h3>
+            <h4 style="color:#102b3c;">Applicant profile</h4>
+            <p style="color:#647789;">
+                Add the personal, financial, and loan details.
             </p>
         </div>
         """, unsafe_allow_html=True)
@@ -580,10 +938,10 @@ if page == "Dashboard":
     with step2:
         st.markdown("""
         <div class="metric-card">
-            <h3 style="color:#a04d68;">02</h3>
-            <h4 style="color:#432532;">ML Analysis</h4>
-            <p style="color:#856b73;">
-                Our trained model processes the information.
+            <h3 style="color:#087f82;">02</h3>
+            <h4 style="color:#102b3c;">Model analysis</h4>
+            <p style="color:#647789;">
+                The trained model evaluates the supplied information.
             </p>
         </div>
         """, unsafe_allow_html=True)
@@ -591,10 +949,10 @@ if page == "Dashboard":
     with step3:
         st.markdown("""
         <div class="metric-card">
-            <h3 style="color:#a04d68;">03</h3>
-            <h4 style="color:#432532;">Prediction Result</h4>
-            <p style="color:#856b73;">
-                View the predicted credit risk category.
+            <h3 style="color:#087f82;">03</h3>
+            <h4 style="color:#102b3c;">Risk estimate</h4>
+            <p style="color:#647789;">
+                Review the predicted category and probabilities.
             </p>
         </div>
         """, unsafe_allow_html=True)
@@ -613,6 +971,11 @@ elif page == "Predict Risk":
     st.markdown(
         '<div class="subtitle">Enter applicant information to generate a prediction.</div>',
         unsafe_allow_html=True
+    )
+
+    st.info(
+        "Complete the three sections below. The model uses all 20 applicant "
+        "attributes to generate its estimate."
     )
 
     input_values = {}
@@ -905,44 +1268,45 @@ elif page == "About Project":
         unsafe_allow_html=True
     )
 
-    st.markdown("### 🎯 Project Overview")
+    overview, methods = st.columns([1.2, 1])
 
-    st.write(
-        "Credit Risk Prediction is a Machine Learning application "
-        "that classifies applicants into Good or Bad credit risk "
-        "categories using historical credit data."
-    )
+    with overview:
+        st.markdown("### Project overview")
+        st.write(
+            "Credit Risk Prediction is a machine learning application that "
+            "classifies applicants into Good or Bad credit risk categories "
+            "using historical credit data."
+        )
 
-    st.markdown("### 🧠 Machine Learning Algorithms")
+        st.markdown("### Dataset")
+        st.write(
+            "The project uses the German Credit Risk Dataset from the UCI "
+            "Machine Learning Repository."
+        )
+        st.link_button(
+            "Explore the UCI dataset",
+            "https://archive.ics.uci.edu/dataset/144/statlog+german+credit+data"
+        )
 
-    st.write("- Logistic Regression")
-    st.write("- Decision Tree Classifier")
-    st.write("- Random Forest Classifier")
+    with methods:
+        st.markdown("### Model approaches")
+        st.markdown(
+            "- Logistic Regression\n"
+            "- Decision Tree Classifier\n"
+            "- Random Forest Classifier"
+        )
 
-    st.markdown("### ⚙️ Technologies Used")
+        st.markdown("### Built with")
+        st.markdown(
+            "- Python, Pandas, and NumPy\n"
+            "- Scikit-learn\n"
+            "- Streamlit\n"
+            "- Joblib"
+        )
 
-    st.write(
-        "- Python\n"
-        "- Pandas and NumPy\n"
-        "- Scikit-learn\n"
-        "- Matplotlib and Seaborn\n"
-        "- Streamlit\n"
-        "- Joblib"
-    )
-
-    st.markdown("### 📁 Dataset")
-
-    st.write(
-        "German Credit Risk Dataset from the UCI Machine Learning Repository."
-    )
-
-    st.link_button(
-        "View UCI Dataset",
-        "https://archive.ics.uci.edu/dataset/144/statlog+german+credit+data"
-    )
-
-    st.info(
-        "This project is intended for educational and demonstration purposes."
+    st.warning(
+        "This is an educational prototype. Its predictions should not be "
+        "used as the sole basis for actual lending decisions."
     )
 
 # ==========================================
@@ -957,3 +1321,4 @@ st.markdown(
     "</center>",
     unsafe_allow_html=True
 )
+# for cheack 
