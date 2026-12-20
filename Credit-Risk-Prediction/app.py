@@ -732,7 +732,7 @@ div[data-baseweb="input"] > div {
 .stSelectbox label,
 .stNumberInput label,
 .stTextInput label {
-    color: #304b5a !important;
+    color: #087f82 !important;
     font-size: 13px;
     font-weight: 650;
 }
@@ -741,7 +741,7 @@ div[data-baseweb="select"] *,
 div[data-baseweb="input"] input,
 .stNumberInput input,
 .stTextInput input {
-    color: var(--ink) !important;
+    color: #087f82 !important;
 }
 
 .stCaption,
