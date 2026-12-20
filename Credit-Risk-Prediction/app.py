@@ -17,7 +17,7 @@ st.set_page_config(
     page_title="Credit Risk AI",
     page_icon="💳",
     layout="wide",
-    initial_sidebar_state="auto"
+    initial_sidebar_state="expanded"
 )
 
 # ==========================================
@@ -469,6 +469,71 @@ st.markdown("""
     color: var(--ink) !important;
 }
 
+[data-testid="stSidebar"] button[aria-label*="sidebar" i],
+[data-testid="stHeader"] button[aria-label*="sidebar" i] {
+    background: rgba(8,127,130,0.12) !important;
+    border: 1px solid rgba(8,127,130,0.28) !important;
+    border-radius: 10px;
+    color: #087f82 !important;
+    min-height: 38px;
+    min-width: 38px;
+}
+
+[data-testid="stSidebar"] button[aria-label*="sidebar" i]:hover,
+[data-testid="stHeader"] button[aria-label*="sidebar" i]:hover {
+    background: rgba(8,127,130,0.22) !important;
+}
+
+[data-testid="stHeader"] button[aria-label="Expand sidebar"]::after {
+    content: "Open";
+}
+
+[data-testid="stHeader"] button[aria-label="Expand sidebar"] {
+    position: relative;
+    justify-content: center;
+    padding: 0;
+    width: 90px;
+}
+
+[data-testid="stHeader"] button[aria-label="Expand sidebar"] > span {
+    left: 8px;
+    position: absolute;
+}
+
+[data-testid="stHeader"] button[aria-label="Expand sidebar"]::after {
+    left: 50%;
+    margin-left: 0;
+    position: absolute;
+    transform: translateX(-50%);
+}
+
+[data-testid="stSidebar"] button[aria-label="Collapse sidebar"]::after {
+    content: "Hide sidebar";
+}
+
+[data-testid="stSidebar"] button[aria-label="Collapse sidebar"] {
+    position: relative;
+    justify-content: center;
+    padding: 0;
+    width: 130px;
+}
+
+[data-testid="stSidebar"] button[aria-label="Collapse sidebar"] > span {
+    left: 8px;
+    position: absolute;
+}
+
+[data-testid="stHeader"] button[aria-label="Expand sidebar"]::after,
+[data-testid="stSidebar"] button[aria-label="Collapse sidebar"]::after {
+    font-size: 12px;
+    font-weight: 650;
+    left: 50%;
+    margin-left: 0;
+    position: absolute;
+    transform: translateX(-50%);
+    white-space: nowrap;
+}
+
 [data-testid="stSidebar"] {
     background: linear-gradient(180deg, #102b3c 0%, #173c4a 100%);
     border-right: 1px solid rgba(255,255,255,0.08);
@@ -492,14 +557,23 @@ st.markdown("""
 }
 
 [data-testid="stSidebar"] div[role="radiogroup"] {
+    align-items: stretch;
     gap: 7px;
+    width: 100%;
 }
 
 [data-testid="stSidebar"] div[role="radiogroup"] label {
+    box-sizing: border-box;
     border: 1px solid transparent;
     border-radius: 11px;
     padding: 10px 12px;
     transition: background 160ms ease, border-color 160ms ease;
+    width: 100%;
+}
+
+[data-testid="stSidebar"] div[role="radiogroup"] label > div {
+    box-sizing: border-box;
+    width: 100%;
 }
 
 [data-testid="stSidebar"] div[role="radiogroup"] label:hover {
