@@ -3,6 +3,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 import joblib
+import matplotlib.pyplot as plt
 
 # ==========================================
 # 1. PROJECT CONFIGURATION
@@ -702,9 +703,11 @@ st.markdown("""
     border: 1px solid var(--line);
     border-radius: 18px;
     box-shadow: 0 7px 20px rgba(16, 43, 60, 0.055);
-    min-height: 210px;
+    box-sizing: border-box;
+    height: 230px;
     margin-bottom: 18px;
     padding: 24px 26px;
+    width: 100%;
 }
 
 .about-card h3 {
@@ -825,6 +828,23 @@ hr {
         padding-right: 1rem;
         padding-top: 1.25rem;
         padding-bottom: 2rem;
+    }
+
+    .about-card {
+        height: auto;
+        min-height: 190px;
+        margin-bottom: 12px;
+        padding: 20px;
+    }
+
+    [data-testid="stHorizontalBlock"] {
+        flex-direction: column !important;
+        width: 100% !important;
+    }
+
+    [data-testid="stHorizontalBlock"] > div {
+        width: 100% !important;
+        min-width: 100% !important;
     }
 
     [data-testid="stHorizontalBlock"] {
@@ -1009,8 +1029,44 @@ if page == "Dashboard":
         )
 
         risk_counts = dataset["credit_risk"].value_counts()
+        chart_labels = ["Good", "Bad"]
+        chart_values = [risk_counts.get(label, 0) for label in chart_labels]
+        chart_colors = ["#087f82", "#d98b73"]
 
-        st.bar_chart(risk_counts)
+        figure, axis = plt.subplots(figsize=(6.2, 3.4))
+        wedges, _, _ = axis.pie(
+            chart_values,
+            colors=chart_colors,
+            startangle=90,
+            wedgeprops={"width": 0.45, "edgecolor": "white", "linewidth": 3},
+            autopct=lambda value: f"{value:.1f}%",
+            pctdistance=0.78
+        )
+        axis.text(
+            0,
+            0,
+            f"{len(dataset):,}\nRecords",
+            ha="center",
+            va="center",
+            color="#172b3a",
+            fontsize=12,
+            fontweight="bold"
+        )
+        axis.legend(
+            wedges,
+            chart_labels,
+            loc="lower center",
+            ncol=2,
+            frameon=False,
+            bbox_to_anchor=(0.5, -0.12)
+        )
+        axis.set_aspect("equal")
+        figure.patch.set_alpha(0)
+        axis.patch.set_alpha(0)
+        plt.tight_layout()
+
+        st.pyplot(figure, use_container_width=True)
+        plt.close(figure)
 
     with right:
 
