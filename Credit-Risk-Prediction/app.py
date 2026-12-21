@@ -653,6 +653,38 @@ st.markdown("""
     transition: box-shadow 160ms ease, transform 160ms ease;
 }
 
+.workflow-card {
+    box-sizing: border-box;
+    height: 190px;
+    width: 100%;
+}
+
+.assessment-card {
+    align-items: flex-start;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    height: 380px;
+    justify-content: center;
+    width: 100%;
+}
+
+.assessment-card h3 {
+    margin: 0 0 14px;
+}
+
+.assessment-card p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.assessment-card .assessment-note {
+    border-left: 3px solid #087f82;
+    margin-top: 8px;
+    padding-left: 12px;
+}
+
 .metric-card:hover {
     box-shadow: 0 10px 24px rgba(16, 43, 60, 0.09);
     transform: translateY(-2px);
@@ -837,6 +869,12 @@ hr {
         padding: 20px;
     }
 
+    .workflow-card,
+    .assessment-card {
+        height: auto;
+        min-height: 190px;
+    }
+
     [data-testid="stHorizontalBlock"] {
         flex-direction: column !important;
         width: 100% !important;
@@ -1015,7 +1053,7 @@ if page == "Dashboard":
 
     # ANALYTICS SECTION
 
-    left, right = st.columns([1.5, 1])
+    left, right = st.columns(2)
 
     with left:
 
@@ -1033,7 +1071,7 @@ if page == "Dashboard":
         chart_values = [risk_counts.get(label, 0) for label in chart_labels]
         chart_colors = ["#087f82", "#d98b73"]
 
-        figure, axis = plt.subplots(figsize=(6.2, 3.4))
+        figure, axis = plt.subplots(figsize=(7, 4))
         wedges, _, _ = axis.pie(
             chart_values,
             colors=chart_colors,
@@ -1073,10 +1111,16 @@ if page == "Dashboard":
         st.markdown("### New assessment")
 
         st.markdown("""
-        <div class="metric-card">
-            <h3 style="color:#102b3c;">Assess an applicant</h3>
-            <p style="color:#647789;">Enter applicant details to see the model's predicted
-                category and estimated class probabilities.
+        <div class="metric-card assessment-card">
+            <h3>Assess an applicant</h3>
+            <p>
+                Enter an applicant's personal, financial, and loan details to
+                receive a predicted Good or Bad credit-risk category and
+                estimated class probabilities.
+            </p>
+            <p class="assessment-note">
+                This educational tool helps explore how the model responds to
+                applicant information. Its predictions are not lending advice.
             </p>
         </div>
         """, unsafe_allow_html=True)
@@ -1097,7 +1141,7 @@ if page == "Dashboard":
 
     with step1:
         st.markdown("""
-        <div class="metric-card">
+        <div class="metric-card workflow-card">
             <h3 style="color:#087f82;">01</h3>
             <h4 style="color:#102b3c;">Applicant profile</h4>
             <p style="color:#647789;">
@@ -1108,7 +1152,7 @@ if page == "Dashboard":
 
     with step2:
         st.markdown("""
-        <div class="metric-card">
+        <div class="metric-card workflow-card">
             <h3 style="color:#087f82;">02</h3>
             <h4 style="color:#102b3c;">Model analysis</h4>
             <p style="color:#647789;">
@@ -1119,7 +1163,7 @@ if page == "Dashboard":
 
     with step3:
         st.markdown("""
-        <div class="metric-card">
+        <div class="metric-card workflow-card">
             <h3 style="color:#087f82;">03</h3>
             <h4 style="color:#102b3c;">Risk estimate</h4>
             <p style="color:#647789;">
