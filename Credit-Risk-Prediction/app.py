@@ -697,6 +697,47 @@ st.markdown("""
     letter-spacing: -0.4px;
 }
 
+.about-card {
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: 0 7px 20px rgba(16, 43, 60, 0.055);
+    min-height: 210px;
+    margin-bottom: 18px;
+    padding: 24px 26px;
+}
+
+.about-card h3 {
+    color: var(--navy);
+    font-size: 18px;
+    margin: 0 0 12px;
+}
+
+.about-card p,
+.about-card li {
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+.about-card ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.about-card a {
+    display: inline-block;
+    background: rgba(8, 127, 130, 0.1);
+    border: 1px solid rgba(8, 127, 130, 0.18);
+    border-radius: 9px;
+    color: #087f82;
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 10px;
+    padding: 9px 12px;
+    text-decoration: none;
+}
+
 div.stButton > button,
 div.stFormSubmitButton > button {
     background: linear-gradient(110deg, #087f82, #119a91);
@@ -1342,41 +1383,61 @@ elif page == "About Project":
         unsafe_allow_html=True
     )
 
-    overview, methods = st.columns([1.2, 1])
+    overview, dataset_card = st.columns(2)
 
     with overview:
-        st.markdown("### Project overview")
-        st.write(
-            "Credit Risk Prediction is a machine learning application that "
-            "classifies applicants into Good or Bad credit risk categories "
-            "using historical credit data."
-        )
+        st.markdown("""
+        <div class="about-card">
+            <h3>Project overview</h3>
+            <p>
+                Credit Risk Prediction is a machine learning application that
+                classifies applicants into Good or Bad credit risk categories
+                using historical credit data.
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
 
-        st.markdown("### Dataset")
-        st.write(
-            "The project uses the German Credit Risk Dataset from the UCI "
-            "Machine Learning Repository."
-        )
-        st.link_button(
-            "Explore the UCI dataset",
-            "https://archive.ics.uci.edu/dataset/144/statlog+german+credit+data"
-        )
+    with dataset_card:
+        st.markdown("""
+        <div class="about-card">
+            <h3>Dataset</h3>
+            <p>
+                The project uses the German Credit Risk Dataset from the UCI
+                Machine Learning Repository.
+            </p>
+            <a href="https://archive.ics.uci.edu/dataset/144/statlog+german+credit+data"
+               target="_blank" rel="noopener noreferrer">
+                Explore the UCI dataset
+            </a>
+        </div>
+        """, unsafe_allow_html=True)
 
-    with methods:
-        st.markdown("### Model approaches")
-        st.markdown(
-            "- Logistic Regression\n"
-            "- Decision Tree Classifier\n"
-            "- Random Forest Classifier"
-        )
+    models, technologies = st.columns(2)
 
-        st.markdown("### Built with")
-        st.markdown(
-            "- Python, Pandas, and NumPy\n"
-            "- Scikit-learn\n"
-            "- Streamlit\n"
-            "- Joblib"
-        )
+    with models:
+        st.markdown("""
+        <div class="about-card">
+            <h3>Model approaches</h3>
+            <ul>
+                <li>Logistic Regression</li>
+                <li>Decision Tree Classifier</li>
+                <li>Random Forest Classifier</li>
+            </ul>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with technologies:
+        st.markdown("""
+        <div class="about-card">
+            <h3>Built with</h3>
+            <ul>
+                <li>Python, Pandas, and NumPy</li>
+                <li>Scikit-learn</li>
+                <li>Streamlit</li>
+                <li>Joblib</li>
+            </ul>
+        </div>
+        """, unsafe_allow_html=True)
 
     st.warning(
         "This is an educational prototype. Its predictions should not be "
